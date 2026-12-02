@@ -23,10 +23,10 @@ Matrix for buunk (`@name:buunk.org`) on the hgd1 k3s cluster, with
 | Host | What | Access |
 | --- | --- | --- |
 | `buunk.org/.well-known/matrix/*` | The worker: points clients and servers to `matrix.buunk.org:443` | Public |
-| `matrix.buunk.org` | Synapse (`/_synapse/admin` blocked) | Public |
+| `matrix.buunk.org` | Synapse, including its admin API (admin token only) | Public |
 | `chat.buunk.org` | Element Web | Public |
-| `element-account.buunk.org` | MAS: login and account page (`/api/admin` blocked) | Public |
-| `element-admin.buunk.org` | Element Admin | WARP only |
+| `element-account.buunk.org` | MAS: login and account page, including its admin API (admin token only) | Public |
+| `element-admin.buunk.org` | Element Admin (the page; it calls the admin APIs above from the browser) | WARP only |
 
 The rest of `buunk.org` redirects to `https://jurrebuunk.com/` for now (a
 Cloudflare Single Redirect that skips `/.well-known/matrix/`). A website on

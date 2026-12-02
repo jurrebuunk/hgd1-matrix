@@ -30,9 +30,9 @@ Settled; change them here first, not in passing.
 | --- | --- | --- |
 | `buunk.org/.well-known/matrix/*` | Worker `matrix-well-known` | Public |
 | `buunk.org` (everything else) | 302 to `https://jurrebuunk.com/` (temporary) | Public |
-| `matrix.buunk.org` | Synapse (client + federation API), `/_synapse/admin` blocked | Public |
+| `matrix.buunk.org` | Synapse (client + federation API, admin API with an admin token) | Public |
 | `chat.buunk.org` | Element Web | Public |
-| `element-account.buunk.org` | MAS (login, account page), `/api/admin` blocked | Public |
+| `element-account.buunk.org` | MAS (login, account page, admin API with an admin token) | Public |
 | `element-admin.buunk.org` | Element Admin | Internal (WARP) |
 | — | Postgres, `mas-cli`, Synapse/HAProxy metrics | Management only (`kubectl` on vnet `hgd1-admin`) |
 | — | LiveKit/RTC ports | Not at all (calls off) |
@@ -212,7 +212,7 @@ Step 1 finished on 2026-12-02:
       ```
       Plus proxied CNAMEs `matrix`, `chat` and `element-account` to the
       `hgd1-apps` tunnel (one per name; the zone has MX records).
-- [ ] **Internal path.** (`element-admin.buunk.org` works over WARP; its admin API access is open, see below.) ESS's own Ingresses use class `internal` (Traefik
+- [x] **Internal path.** `element-admin.buunk.org` works over WARP; admin APIs public (see Step 2 result). ESS's own Ingresses use class `internal` (Traefik
       over WARP), with a `letsencrypt` certificate. Then:
       - Add a hostname route `element-admin.buunk.org` on `hgd1-internal`,
         with no DNS record (publish-an-internal-app).
@@ -263,14 +263,11 @@ Still open:
 - [ ] Log in with Element X (phone, without WARP) and on `chat.buunk.org`.
   Check that MAS's "add an email" prompt doesn't block anything (no SMTP).
 - [ ] Join a room on matrix.org and send messages both ways.
-- [ ] **Element Admin needs the admin APIs**, which are blocked publicly. A
-  split-horizon route on `hgd1-internal` for `matrix.` and
-  `element-account.` would put everyone on WARP through the tunnel, where
-  Gateway rule 2100 blocks anyone without an allow rule. So, pick one:
-  - (a) Open the admin APIs publicly. They only accept admin tokens.
-  - (b) Use `mas-cli` and `kubectl port-forward` only, and remove
-    Element Admin.
-  - (c) Split horizon plus Gateway allow rules for Matrix users on WARP.
+- [x] **Element Admin and the admin APIs.** Decided 2026-12-02: option (a).
+  `/_synapse/admin` and MAS's `/api/admin` are public; they only accept an
+  admin's token. An admin token gets 200 from Synapse's admin API through
+  the public route. Element Admin itself still to try in the browser
+  (`element-admin.buunk.org` over WARP, sign in as jurre).
 
 ## Risks to watch
 
