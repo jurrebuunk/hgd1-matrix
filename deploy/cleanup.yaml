@@ -1,0 +1,59 @@
+# Trims Synapse's local media store, which is only a cache: with
+# store_synchronous every file is in s3://matrix-media before Synapse
+# answers, and Synapse fetches a missing file back from S3. Deletes media and
+# thumbnails not touched for 7 days; url_cache is left to Synapse. Runs on
+# the Synapse pod's node, since the volume is local-path.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: media-cache-cleanup
+spec:
+  schedule: "17 4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels: { app.kubernetes.io/component: matrix-server }
+          securityContext:
+            runAsUser: 10091
+            runAsGroup: 10091
+            fsGroup: 10091
+            runAsNonRoot: true
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: cleanup
+              image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  cd /media/media_store
+                  for d in local_content remote_content local_thumbnails remote_thumbnail; do
+                    [ -d "$d" ] || continue
+                    find "$d" -type f -atime +7 -print -delete | wc -l | xargs echo "$d: deleted"
+                    find "$d" -mindepth 1 -type d -empty -delete
+                  done
+                  du -sh /media/media_store
+              resources:
+                requests: { cpu: 10m, memory: 16Mi }
+                limits: { memory: 64Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              volumeMounts:
+                - { name: media, mountPath: /media }
+          volumes:
+            - name: media
+              persistentVolumeClaim: { claimName: ess-synapse-media }

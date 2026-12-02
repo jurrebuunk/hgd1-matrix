@@ -1,34 +1,37 @@
 # S3 key of user matrix, owner of the bucket matrix-media (50G quota) on
-# https://s3.lan.buunk.org; Synapse's S3 storage provider uses it for media.
+# https://s3.lan.buunk.org. s3-media.yaml is Synapse's media storage
+# provider config with that key (release.yaml loads it with configSecret);
+# the AWS_* keys are the same key, for the aws CLI.
 apiVersion: v1
 kind: Secret
 metadata:
     name: matrix-s3
 stringData:
-    AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:cy5B3cvQ+rE3fQStMWzKSx6JdBU=,iv:ymBIZVwl6zOF5Y1HzO3U2iV4nUliQR4BVxSvSuus2j4=,tag:sQT1GW0puIZoELodPk+VaQ==,type:str]
-    AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:MKXyXKHK48rKPGsC8ZZSR3O02H9t7mBPWhaLINjLZqebvmBkYHia+A==,iv:tAB9xEILdf73vJpdFOm+YwygbE+9ekPhLPRaLXGkD6M=,tag:yLeXcPoEpW83Oo4DutpWEg==,type:str]
-    AWS_ENDPOINT_URL: ENC[AES256_GCM,data:vyUYo+xM0mkoZ1E+tdgDBj9HQ04gjs5R,iv:6R+OxxbboR4K2cXsYQJC3ofHE9b8aHRcHHuxlMaacUg=,tag:DO2kKAU5EVpBvjMm65ka5g==,type:str]
+    AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:FPnKvpWAOaXpT0zR3VjRcSsLU/o=,iv:VMUMpzA3NnuzM8d3COvELFqsQLHkInIPYFgaAEwGQ14=,tag:9pHfRWay7kTCm4k1t5nR/Q==,type:str]
+    AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:W3oYce7/VtUBMJEc5SaI6+e4pSxqy+nOvldGVf1f6c/TNMIsL4fcDg==,iv:jPibPq4Vz6BkvL4bKFnMN3llIp6hVwoZebmCcxTODGU=,tag:OxxKRoeNhOVJmbG7usZ0Rw==,type:str]
+    AWS_ENDPOINT_URL: ENC[AES256_GCM,data:CSgoeqbUOnTD7gZilIKpx9nb+NyozeMm,iv:ZUBd3pjzJIjMlIjPRayYxaFzHWxVjZG0AFxAA5J0CJg=,tag:FQ/HfrW8Z8XTe0LUTHEzMg==,type:str]
+    s3-media.yaml: ENC[AES256_GCM,data:j9xwF5uOizkn/OJZwNDVTqvJL1UaIG/xqIws0ArNHk3gjbrrTIObsPffrN1vesl6VnTRtIntyHckITO9jjF4eR0W6mVQXMfkWctfawxFLIvXo4fHaH1ChehEFElWD88p5E+6t38a67XWbftKUkdX6juK/Ck9EoUU2rf8pB40vyQykMqQmcP1hVmJk5Q2GWf4CX/gtk7AK6lUKF1MMSqBrInvPtpg+XlDJCY0sW919zlzlOahmFeWt9E+KvS0KDiMUN8JETxEkdDKtfhblRyhoTo68ykYkxI5iUwwtosxyA85xALK2ytWXz6vphLK+buErRis+GZk1/VYfClb9RFOAVDtJSUWNq2AIajYJxiPcCWRxVOmc85BQrqBx9o7DFOi/Oww1Z6gwsVjo9NjerGg8uSGC64WMb3XDyrjPG7Pq6kt3bfh7PMWnP59jU2WK3I1qkJaLvQGPZweTlZ8Fjj9HsWOgMTUwNHBVaxNGmgRYJJBWVQl1+LOp9UkcelpOasOT9pAfGv6y0gX0dLsvv0DPic7kOe/KRyqXMuXcp/R3kIr2f4SwjQofj02N/8QdqXK4uTi8o7kyhka7llYyaWXnzBd9MbykhNkxKLitINfUAmwoScdlhs7DbQmKwlhJH6Um8NOEN32qKr+32dXSQ==,iv:qzXsptUAHBBL0zsHkmP5LAovjjMxpO2wUUIbu4UNSds=,tag:Eg9MxXgUzrPp8MSu6fvjLw==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWTXprdURFd1FFbml4UjRo
-            SGJMdlI3emZsR2FLUTYxenZTcXNDcE9MTEhVCm0wV3ZOdnh1V252VXBPR25pRHFn
-            S0haTk1uK28rRmNEZkNJYlZwOGExZmcKLS0tIGVmMGlDSjNDbnJJaHl5UHd0RVFn
-            WTZOSm5pR0pSeFZmdDdDNHI5UU9kMjQKqjErpmCfbpo0Oye4lKenCA5bWZzg2tnM
-            M+E7FaoCr5PDOzpZDpIc/eN28gPps8fWF2lTvOgRLIqmeRMdPIP36A==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAwS2tmUmVjV1h2cW9TWFpa
+            M2VYQXZFRGh0ekY0dGM2SDE2c25jYkRKQkY0CmkvM293YkNpYjV1aTFTUDYrZzlt
+            NkZudnl0TGEzZ2V5YXBpR0pjeTk3TEkKLS0tIG5uWi9jTGJ0TjdkZE0xWmlUQXNx
+            U2lORGZNVHM2UCtDSUk4ZDJya3psK0EKhNVcRyln4+02v8v4q3o1/3Kyh/iWOO0s
+            7TszxKc13C4lhR3DRnxPZZk4VCwiq4oKgH1KkpXtLyXEyF15v+ihVA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1fharluqqx8n8clz5an6qte8hgqrkawjz6sy23humd2awzr0vq5tsvv6xgf
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqcVVic0M0eWNtR3NjU3Fm
-            eTZ1VStqbk9FOGtIblV3Rm9TNk9EVkRwcTFrCmI5cXo1VUZMdm11dDBzMWhVSWpD
-            c1hvSytPMmhyT2ZmdXBURElpSFA4RkEKLS0tIDBSbWZCOEtuNnhWRlR0eTVRdjNB
-            dFFmdkxFNVhDVFRkOFdmZnhQQml0TkUKrRPQWK7SkdveGawLnANta76dqkKqOb0O
-            TnTBpk3EAegIpdgjyuv6Gq7S6R/G4xPIJEiGu3+q0xiFsYtDWh7JvQ==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBSN2NjYUNvWVY1S1JpV0hp
+            YUdRWCs3V2l5U0xOb2pOenBKemE5V1dGaGdvCmFkSnFQbXhhZnRsMzlzUzZWZTdW
+            V3pCN2JrdUZiZ0gzeG00VzAwNzFXVXMKLS0tIFZoMGFDK3gyT0krak55Rk11RHIr
+            OXFhK1JpTTRXWWJCZlViVEZ1SGV1ZDQKXlk7rtPPHzHfHS5OlYpLR8hWIqiXUbCC
+            pdiYGWsffE7H6Wu91/55jLy0nxBHqeel92NC0roQaeTTGEnjkEbREg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age14lsxk30xq82ywvkf4l8psk55a0tkls87qx3k6u0zllyjt9tpwawsdgycxx
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-02T14:19:01Z"
-    mac: ENC[AES256_GCM,data:5LUEfIifAM06pLtBRy/fTnPXc8bHxbt/IUAvUBA3tjIXBgKbBsZlXeywUvSVNfTSr4DKeiSRaHhHdj8lMSDjE1hqhtNHEcB1Eot2y0mjZ2kMamDCDKln+yfswKLu8gHid9Qog4KHm6st8mkyrLybmxmWBun8GsLXsngkB/K3ULg=,iv:PMweU8yjGJdOD/y9Nqmy7ntqqBx+aJY4gPnva6rKP2U=,tag:pqfSCCwkMA0bxE2pL3jlOA==,type:str]
+    lastmodified: "2026-12-02T14:27:53Z"
+    mac: ENC[AES256_GCM,data:Qpn99X3KVfy1jVmciThOQN/YfscM6aIzZgvsg4pwH6kq1toZ4+ij1/xq9N9thHGIDpTur2Z4MDHdDsslaI2fBE5LZl9fsXIhfxl8iq007JHKDFB/bMtt7nN2WThJvMO2vDwbDr93XhKZG7s0kgnrwFqZGVtYAc4/QcjW/HvF5eI=,iv:qvJDEJspFGRBdIA9L+CaGX0Dm3CEXWACY6cPq3VVdDY=,tag:gutj/xVBoKKgjatgTFE5lw==,type:str]
     version: 3.13.3

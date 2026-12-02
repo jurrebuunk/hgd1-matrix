@@ -1,0 +1,109 @@
+# ESS Community (chart matrix-stack): Synapse, MAS, Element Web and Element
+# Admin for @name:buunk.org. The public routes are cloudflared's (hgd1-k8s
+# infrastructure/cloudflared/config.yaml), straight to the Services; the
+# chart's own Ingresses are on the internal Traefik, for WARP only.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: ess
+spec:
+  type: oci
+  url: oci://ghcr.io/element-hq/ess-helm
+  interval: 12h
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ess
+spec:
+  interval: 1h
+  timeout: 20m
+  chart:
+    spec:
+      chart: matrix-stack
+      version: 26.11.4
+      sourceRef: { kind: HelmRepository, name: ess }
+  install: { remediation: { retries: 3 } }
+  upgrade: { remediation: { retries: 3 } }
+  values:
+    # In every user and room ID. Can never change: a new name is a new server.
+    serverName: buunk.org
+
+    # The Worker matrix-well-known on buunk.org serves /.well-known/matrix/*
+    # (worker/ in this repo), so the apex stays free for a website.
+    wellKnownDelegation: { enabled: false }
+    # Calls need UDP/TCP media ports, which the tunnel can't carry.
+    matrixRTC: { enabled: false }
+    # matrix-db (database.yaml), never the chart's own.
+    postgres: { enabled: false }
+
+    # The chart's Ingresses: internal Traefik over WARP, with Let's Encrypt
+    # certificates. The public way in doesn't use them.
+    ingress: { className: internal }
+    certManager: { clusterIssuer: letsencrypt }
+
+    synapse:
+      ingress: { host: matrix.buunk.org }
+      # ESS's Synapse plus synapse-s3-storage-provider (image/ in this repo).
+      image:
+        registry: ghcr.io
+        repository: jurrebuunk/hgd1-matrix
+        tag: 1.166.0-s3.1
+        digest: sha256:56a68c4b43132d393f775be2e9cab1280a69d8ec495bd0a191b8d4344a1074d2
+      postgres:
+        host: matrix-db-rw
+        port: 5432
+        user: synapse
+        database: synapse
+        sslMode: require
+        password: { secret: matrix-db-app, secretKey: password }
+      media:
+        # Only a cache: every file is in S3 before Synapse answers, and
+        # cleanup.yaml trims what's here.
+        storage: { size: 5Gi }
+        # Cloudflare takes at most 100 MB per request.
+        maxUploadSize: 90M
+      additional:
+        # media_storage_providers: S3 with the key of user matrix, from
+        # s3.sops.yaml. The chart doesn't take env from Secrets.
+        s3-media.yaml:
+          configSecret: matrix-s3
+          configSecretKey: s3-media.yaml
+      extraEnv:
+        # Path-style addressing (no wildcard bucket names on our RGW).
+        - name: AWS_CONFIG_FILE
+          value: /etc/aws/config
+      extraVolumes:
+        - name: aws-config
+          configMap: { name: matrix-aws-config }
+      extraVolumeMounts:
+        - name: aws-config
+          mountPath: /etc/aws
+          readOnly: true
+      resources:
+        requests: { cpu: 100m, memory: 512Mi }
+        limits: { memory: 1536Mi }
+
+    matrixAuthenticationService:
+      ingress: { host: element-account.buunk.org }
+      postgres:
+        host: matrix-db-rw
+        port: 5432
+        user: mas
+        database: mas
+        sslMode: require
+        password: { secret: matrix-mas-role, secretKey: password }
+      # Local accounts with passwords (MAS's defaults: password login on,
+      # self-registration off). Accounts are made with mas-cli (README.md).
+      # admin_users may ask for Synapse's admin API, which Element Admin uses.
+      additional:
+        admins.yaml:
+          config: |
+            policy:
+              data:
+                admin_users: [jurre]
+
+    elementWeb:
+      ingress: { host: chat.buunk.org }
+    elementAdmin:
+      ingress: { host: element-admin.buunk.org }

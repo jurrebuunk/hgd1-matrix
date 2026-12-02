@@ -1,0 +1,12 @@
+# boto3 settings for Synapse's S3 storage provider (AWS_CONFIG_FILE in
+# release.yaml): our RGW only does path-style addressing.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: matrix-aws-config
+data:
+  config: |
+    [default]
+    region = us-east-1
+    s3 =
+        addressing_style = path

@@ -1,0 +1,46 @@
+# Egress defaults come from hgd1-k8s (components/egress). Ingress: the
+# namespace itself (HAProxy -> Synapse, MAS <-> Synapse, apps -> Postgres),
+# the public tunnel only to the three public Services' pods (cloudflared
+# routes in hgd1-k8s), the internal Traefik (WARP), CNPG's operator and pod
+# monitoring. Nothing else reaches Postgres.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: traefik-internal }
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: cnpg-system }
+      ports: [{ port: 8000, protocol: TCP }]
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+---
+# matrix.buunk.org -> HAProxy :8008, element-account.buunk.org (and the
+# login paths on matrix.) -> MAS :8080, chat.buunk.org -> Element Web :8080.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-tunnel
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [matrix-stack-ingress, matrix-authentication, matrix-client]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: cloudflared }
+      ports:
+        - { port: 8008, protocol: TCP }
+        - { port: 8080, protocol: TCP }

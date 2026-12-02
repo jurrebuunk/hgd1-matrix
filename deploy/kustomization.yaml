@@ -9,9 +9,15 @@ resources:
   - database.yaml
   - mas-role.sops.yaml
   - s3.sops.yaml
+  - aws-config.yaml
+  - networkpolicy.yaml
+  - release.yaml
+  - cleanup.yaml
 components:
   - ../components/postgres
   # Pods reach the cluster and the internet (federation), nothing on the site,
-  # except the S3 endpoint (media).
+  # except the S3 endpoint (media) and the Kubernetes API (ESS's jobs that
+  # create its generated secrets and deployment markers).
   - ../components/egress/default
   - ../components/egress/s3
+  - ../components/egress/kube-api
