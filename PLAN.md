@@ -125,11 +125,11 @@ Everything ESS needs, before ESS itself.
         Custom Domain. A custom domain would beat the `.well-known` route.
 - [x] **S3.** Bucket `matrix-media`, user `matrix`, with a quota (cluster
       docs: Create an S3 user). Put the key in `deploy/s3.sops.yaml`.
-- [ ] **Image.** Build `image/`:
+- [x] **Image.** Build `image/`:
       - `FROM oci.element.io/synapse:v1.166.0` + `pip install synapse-s3-storage-provider`.
       - CI publishes `ghcr.io/jurrebuunk/hgd1-matrix:1.166.0-s3.1`.
       - Check that `python -c "import s3_storage_provider"` works in the image.
-- [ ] **Database.** `deploy/database.yaml`:
+- [x] **Database.** `deploy/database.yaml`:
       - `Cluster matrix-db` with `instances: 2`.
       - `bootstrap.initdb`: database `synapse`, owner `synapse`,
         `localeCollate: C`, `localeCType: C`, `encoding: UTF8`. Synapse
@@ -137,10 +137,10 @@ Everything ESS needs, before ESS itself.
       - `managed.roles` `mas`, with its password from `mas-role.sops.yaml`.
       - A CNPG `Database` `mas` owned by `mas`.
       - Also check that `components/postgres` doesn't override the locale.
-- [ ] **Flux.** In hgd1-k8s, add `apps/matrix.yaml`, a copy of
+- [x] **Flux.** In hgd1-k8s, add `apps/matrix.yaml`, a copy of
       `apps/cypht.yaml` with `include` of `components`. In this step only
       namespace, database and secrets go in `deploy/`; no ESS yet.
-- [ ] **Done when:**
+- [x] **Done when:**
       - `kubectl -n matrix get cluster matrix-db` is healthy with 2 ready,
         and the first backup is in S3.
       - The image is on GHCR.
@@ -149,6 +149,12 @@ Everything ESS needs, before ESS itself.
       - `curl -I https://buunk.org/` gives a 302 to jurrebuunk.com.
 
 ## Step 2: Install ESS
+
+Step 1 finished on 2026-12-02:
+- `matrix-db` is healthy with 2 servers on k8w01 and k8w02. `synapse` and
+  `mas` both have collation C, and the first backup completed.
+- The image `ghcr.io/jurrebuunk/hgd1-matrix:1.166.0-s3.1` is public.
+- The worker is live.
 
 - [ ] **Release.** `deploy/release.yaml`, HelmRelease `matrix-stack`
       26.11.4. Main values:
@@ -160,7 +166,7 @@ Everything ESS needs, before ESS itself.
       ingress: { className: internal }           # see "Internal path" below
       synapse:
         ingress: { host: matrix.buunk.org }
-        image: { registry: ghcr.io, repository: jurrebuunk/hgd1-matrix, tag: <VERSION>@<digest> }
+        image: { registry: ghcr.io, repository: jurrebuunk/hgd1-matrix, tag: 1.166.0-s3.1, digest: sha256:56a68c4b43132d393f775be2e9cab1280a69d8ec495bd0a191b8d4344a1074d2 }  # key names: check helm show values
         postgres: { host: matrix-db-rw, user: synapse, database: synapse, sslMode: require,
                     password: { secret: matrix-db-app, secretKey: password } }
         media: { maxUploadSize: 90M, storage: { size: 5Gi } }   # cache only; Cloudflare caps requests at 100 MB
