@@ -1,0 +1,34 @@
+# S3 key of user matrix, owner of the bucket matrix-media (50G quota) on
+# https://s3.lan.buunk.org; Synapse's S3 storage provider uses it for media.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: matrix-s3
+stringData:
+    AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:cy5B3cvQ+rE3fQStMWzKSx6JdBU=,iv:ymBIZVwl6zOF5Y1HzO3U2iV4nUliQR4BVxSvSuus2j4=,tag:sQT1GW0puIZoELodPk+VaQ==,type:str]
+    AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:MKXyXKHK48rKPGsC8ZZSR3O02H9t7mBPWhaLINjLZqebvmBkYHia+A==,iv:tAB9xEILdf73vJpdFOm+YwygbE+9ekPhLPRaLXGkD6M=,tag:yLeXcPoEpW83Oo4DutpWEg==,type:str]
+    AWS_ENDPOINT_URL: ENC[AES256_GCM,data:vyUYo+xM0mkoZ1E+tdgDBj9HQ04gjs5R,iv:6R+OxxbboR4K2cXsYQJC3ofHE9b8aHRcHHuxlMaacUg=,tag:DO2kKAU5EVpBvjMm65ka5g==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWTXprdURFd1FFbml4UjRo
+            SGJMdlI3emZsR2FLUTYxenZTcXNDcE9MTEhVCm0wV3ZOdnh1V252VXBPR25pRHFn
+            S0haTk1uK28rRmNEZkNJYlZwOGExZmcKLS0tIGVmMGlDSjNDbnJJaHl5UHd0RVFn
+            WTZOSm5pR0pSeFZmdDdDNHI5UU9kMjQKqjErpmCfbpo0Oye4lKenCA5bWZzg2tnM
+            M+E7FaoCr5PDOzpZDpIc/eN28gPps8fWF2lTvOgRLIqmeRMdPIP36A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1fharluqqx8n8clz5an6qte8hgqrkawjz6sy23humd2awzr0vq5tsvv6xgf
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBqcVVic0M0eWNtR3NjU3Fm
+            eTZ1VStqbk9FOGtIblV3Rm9TNk9EVkRwcTFrCmI5cXo1VUZMdm11dDBzMWhVSWpD
+            c1hvSytPMmhyT2ZmdXBURElpSFA4RkEKLS0tIDBSbWZCOEtuNnhWRlR0eTVRdjNB
+            dFFmdkxFNVhDVFRkOFdmZnhQQml0TkUKrRPQWK7SkdveGawLnANta76dqkKqOb0O
+            TnTBpk3EAegIpdgjyuv6Gq7S6R/G4xPIJEiGu3+q0xiFsYtDWh7JvQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age14lsxk30xq82ywvkf4l8psk55a0tkls87qx3k6u0zllyjt9tpwawsdgycxx
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-02T14:19:01Z"
+    mac: ENC[AES256_GCM,data:5LUEfIifAM06pLtBRy/fTnPXc8bHxbt/IUAvUBA3tjIXBgKbBsZlXeywUvSVNfTSr4DKeiSRaHhHdj8lMSDjE1hqhtNHEcB1Eot2y0mjZ2kMamDCDKln+yfswKLu8gHid9Qog4KHm6st8mkyrLybmxmWBun8GsLXsngkB/K3ULg=,iv:PMweU8yjGJdOD/y9Nqmy7ntqqBx+aJY4gPnva6rKP2U=,tag:pqfSCCwkMA0bxE2pL3jlOA==,type:str]
+    version: 3.13.3

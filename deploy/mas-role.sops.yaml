@@ -1,0 +1,36 @@
+# Password of the Postgres role mas (database mas in matrix-db), created by
+# CloudNativePG from this Secret; MAS connects with it.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: matrix-mas-role
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:98t5,iv:VfcbKLudK1Adr3qQDCks7kIdwEKiS6rBO7silTLxcKE=,tag:icUf97Q6RXG2L56Y26YzNA==,type:str]
+    password: ENC[AES256_GCM,data:bOQIiHKur3UNf2KArUGA/mweVThPWA0vSDTdMriVfM4OBB42PS1cnA==,iv:8bbhsqjR6NjJh1tK2jCeikfKGLC4Sk9zev8fAE7FqMY=,tag:8Gl4xNyzSEykInFXWO71XA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBjQnpZNHZGRzNFSjgxMlho
+            Y0lyeVFzMFFqL3ZwMHRXOG5NVWJ0eXNsdEZNCm1NenRPVm9zZjVvbCt2bzlpMVBH
+            dFBQZnpIZVRrL0xBSXZXYVpvVWMwQlkKLS0tIENOcXQ5SWs4T2lybmNMSGVSUDdh
+            SUFETTlkTG0vMlN4dk1lV1ZxVGlOa3MKTWUwSuusCDf73vnstXdw3SgFyLDTnSwJ
+            K2qQHogHp0j6mJyBUzr7UAJpvf2dugnkMiM2XGNm6fK99NRoWoaOew==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1fharluqqx8n8clz5an6qte8hgqrkawjz6sy23humd2awzr0vq5tsvv6xgf
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5OXRla1RCc3lxMXpvbGJh
+            V2pmNlF2cmVXem0vMUs2Nk1YcGZyeEdWa25rCnFoTzNqUUl3bXBuVUU5cFQwVlRZ
+            akxQMERveldLYUJaRURlRkhwZUxOOTQKLS0tIDJqK0ozdjhZNkdCUWF0MGk4Rk9N
+            c3RnS0VTV1dnRjJvY2ZaQTJrS0lOMFkKgBUI+vFSRRsO0X9kf1KvBS9zcjau8kzy
+            qX25d6HWgPTaSHeed6hE2AIWS79iW/4ekV8A3asNoCWY18S3Xj5ZWQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age14lsxk30xq82ywvkf4l8psk55a0tkls87qx3k6u0zllyjt9tpwawsdgycxx
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-02T14:19:01Z"
+    mac: ENC[AES256_GCM,data:scieeU12nsTu+DUhunwZE4I7ROArm4N3/9JGJFSGaTYt0TRqd9X1xkgp/tlItuMmHHM3fG6pb7y6I3lDcMZVly0IKJkya45KQt9DLPsH9f43PX5Z8hkDbeG72Axj4uFu4EGsk5r4YuJQsnCQvBz63hw17OL7F7QoiDB5hDgAIhs=,iv:VixYvzX6OixfXVI+yp30l1CoIpkNKZNktPJXCTEBMuU=,tag:akxkJbU+vuZsPtHD8eTF+A==,type:str]
+    version: 3.13.3

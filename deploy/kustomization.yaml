@@ -1,0 +1,17 @@
+# Matrix on the hgd1 cluster. Flux fetches this repo with hgd1-k8s's
+# components/ added (GitRepository include in hgd1-k8s/apps/matrix.yaml), so
+# ../components/postgres gives the database its defaults and backups.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: matrix
+resources:
+  - namespace.yaml
+  - database.yaml
+  - mas-role.sops.yaml
+  - s3.sops.yaml
+components:
+  - ../components/postgres
+  # Pods reach the cluster and the internet (federation), nothing on the site,
+  # except the S3 endpoint (media).
+  - ../components/egress/default
+  - ../components/egress/s3
