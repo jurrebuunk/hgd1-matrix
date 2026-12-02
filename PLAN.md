@@ -156,7 +156,7 @@ Step 1 finished on 2026-12-02:
 - The image `ghcr.io/jurrebuunk/hgd1-matrix:1.166.0-s3.1` is public.
 - The worker is live.
 
-- [ ] **Release.** `deploy/release.yaml`, HelmRelease `matrix-stack`
+- [x] **Release.** `deploy/release.yaml`, HelmRelease `matrix-stack`
       26.11.4. Main values:
       ```yaml
       serverName: buunk.org
@@ -181,7 +181,7 @@ Step 1 finished on 2026-12-02:
       - Check every key against `helm show values` before using it.
       - MAS config with `{{ }}` templates needs `templateInlineConfig: false`
         or a Secret (`configSecret`).
-- [ ] **S3 provider.** Configure it as follows:
+- [x] **S3 provider.** Configure it as follows:
       - `store_local: true`, `store_remote: true`, `store_synchronous: true`,
         so an upload is in S3 before Synapse answers.
       - Endpoint `https://s3.lan.buunk.org`, region `us-east-1`, path-style.
@@ -189,9 +189,9 @@ Step 1 finished on 2026-12-02:
         than 7 days from the PVC. It uses pod affinity to the Synapse pod,
         since `local-path` is per node. Synapse fetches missing files back
         from S3.
-- [ ] **Network.** Use the components `egress/default` (federation needs the
+- [x] **Network.** Use the components `egress/default` (federation needs the
       internet) and `egress/s3`. Pods get no access to the site.
-- [ ] **Public routes** in hgd1-k8s `infrastructure/cloudflared/config.yaml`,
+- [x] **Public routes** in hgd1-k8s `infrastructure/cloudflared/config.yaml`,
       in this order:
       ```yaml
       - hostname: matrix.buunk.org
@@ -212,7 +212,7 @@ Step 1 finished on 2026-12-02:
       ```
       Plus proxied CNAMEs `matrix`, `chat` and `element-account` to the
       `hgd1-apps` tunnel (one per name; the zone has MX records).
-- [ ] **Internal path.** ESS's own Ingresses use class `internal` (Traefik
+- [ ] **Internal path.** (`element-admin.buunk.org` works over WARP; its admin API access is open, see below.) ESS's own Ingresses use class `internal` (Traefik
       over WARP), with a `letsencrypt` certificate. Then:
       - Add a hostname route `element-admin.buunk.org` on `hgd1-internal`,
         with no DNS record (publish-an-internal-app).
@@ -225,10 +225,10 @@ Step 1 finished on 2026-12-02:
         - If not, do admin work through
           `kubectl port-forward svc/ess-matrix-authentication-service 8080`
           and Synapse's admin API, and leave Element Admin for later.
-- [ ] **First user.**
+- [x] **First user.**
       `kubectl -n matrix exec deploy/ess-matrix-authentication-service -- mas-cli manage register-user`
       creates `jurre` as admin. Others are made the same way later.
-- [ ] **Docs.** Update the following:
+- [x] **Docs.** Update the following:
       - hgd1-k8s `docs/reference/routes.md` and `hosted-applications.md`.
       - The README here.
       - Close the item in hgd1-k8s PLAN.md.
@@ -239,6 +239,38 @@ Step 1 finished on 2026-12-02:
       - I join a room on matrix.org and send messages both ways.
       - An uploaded image shows up in `labctl s3 bucket show matrix-media`.
       - A Synapse pod restart loses nothing.
+
+## Step 2 result (2026-12-02)
+
+What was done and checked:
+- ESS is installed. All pods run at about 0.5 GB in total.
+- federationtester.matrix.org is green for `buunk.org`.
+- Public endpoints answer correctly; `/_synapse/admin` and `/api/admin` give 404.
+- Login as `@jurre:buunk.org` works through the public route.
+- An uploaded image lands in `matrix-media`, and it downloads again after
+  its local copy was deleted.
+- The cleanup job runs on Synapse's node.
+
+Deviations from the plan:
+- **S3 key:** the chart's schema forbids `valueFrom` in `extraEnv`, so the
+  whole provider config, key included, is a sops Secret loaded with
+  `configSecret`.
+- **Path-style S3:** set through `AWS_CONFIG_FILE`, a mounted ConfigMap.
+- **Network policies:** the ingress policy is like Brainstem's. The
+  namespace also needs `egress/kube-api`, for ESS's jobs.
+
+Still open:
+- [ ] Log in with Element X (phone, without WARP) and on `chat.buunk.org`.
+  Check that MAS's "add an email" prompt doesn't block anything (no SMTP).
+- [ ] Join a room on matrix.org and send messages both ways.
+- [ ] **Element Admin needs the admin APIs**, which are blocked publicly. A
+  split-horizon route on `hgd1-internal` for `matrix.` and
+  `element-account.` would put everyone on WARP through the tunnel, where
+  Gateway rule 2100 blocks anyone without an allow rule. So, pick one:
+  - (a) Open the admin APIs publicly. They only accept admin tokens.
+  - (b) Use `mas-cli` and `kubectl port-forward` only, and remove
+    Element Admin.
+  - (c) Split horizon plus Gateway allow rules for Matrix users on WARP.
 
 ## Risks to watch
 

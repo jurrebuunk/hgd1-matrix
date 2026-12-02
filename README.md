@@ -4,14 +4,17 @@ Matrix for buunk (`@name:buunk.org`) on the hgd1 k3s cluster, with
 [Element Server Suite Community](https://github.com/element-hq/ess-helm)
 (chart `matrix-stack`). Flux deploys `deploy/` from this repo; the platform
 ([hgd1-k8s](https://github.com/jurrebuunk/hgd1-k8s)) points Flux here
-(`apps/matrix.yaml`) and owns the public routes. Being built: see
-[PLAN.md](PLAN.md) for the decisions and what's left.
+(`apps/matrix.yaml`) and owns the public routes. Live since 2026-12-02;
+[PLAN.md](PLAN.md) holds the decisions and what's left.
 
 | Part | What |
 | --- | --- |
 | `deploy/database.yaml` | Postgres `matrix-db`, 2 servers, databases `synapse` (collation C) and `mas`, backed up to S3 (`components/postgres` from hgd1-k8s) |
 | `deploy/mas-role.sops.yaml` | Password of the Postgres role `mas` |
 | `deploy/s3.sops.yaml` | S3 key of user `matrix`, owner of the bucket `matrix-media` (50G) |
+| `deploy/release.yaml` | HelmRelease of ESS `matrix-stack` 26.11.4: Synapse (our image, S3 media), MAS (local accounts), Element Web, Element Admin; calls off |
+| `deploy/cleanup.yaml` | Daily job that trims Synapse's local media cache (files are in S3) |
+| `deploy/networkpolicy.yaml` | Who may connect: the public tunnel only to HAProxy, MAS and Element Web |
 | `image/` | Synapse as ESS ships it, plus `synapse-s3-storage-provider`; CI publishes `ghcr.io/jurrebuunk/hgd1-matrix:<image/VERSION>` |
 | `worker/matrix-well-known.js` | The Cloudflare Worker on `buunk.org/.well-known/matrix/*` |
 
@@ -29,6 +32,25 @@ The rest of `buunk.org` redirects to `https://jurrebuunk.com/` for now (a
 Cloudflare Single Redirect that skips `/.well-known/matrix/`). A website on
 the apex later must use a Worker **route** (`buunk.org/*`), not a Custom
 Domain, or it takes over the `.well-known` route.
+
+## Accounts
+
+Accounts are local to Matrix (MAS); nobody can register themselves. On a
+machine with the kubeconfig:
+
+```sh
+kubectl -n matrix exec -it deploy/ess-matrix-authentication-service -c matrix-authentication-service -- \
+  mas-cli manage register-user <name> --display-name "<Name>"     # asks for the password
+kubectl -n matrix exec -it deploy/ess-matrix-authentication-service -c matrix-authentication-service -- \
+  mas-cli manage set-password <name>                              # reset
+kubectl -n matrix exec deploy/ess-matrix-authentication-service -c matrix-authentication-service -- \
+  mas-cli manage lock-user <name> --deactivate                    # remove
+```
+
+Usernames can't be renamed. People change their password on
+<https://element-account.buunk.org/account>. There is no mail (SMTP), so no
+password reset by email. `jurre` is an admin (`--admin`, and
+`admin_users` in `release.yaml` for Synapse's admin API).
 
 ## Updating
 
